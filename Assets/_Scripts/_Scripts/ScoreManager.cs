@@ -21,7 +21,10 @@ public static class ScoreManager
 
         // Straights
         if (IsStraight(counts, diceValues.Count, out int straightScore))
-            return straightScore;
+        {
+            score = straightScore;
+            return score;
+        }
 
         // Of-a-kind
         for (int i = 1; i <= 6; i++)
@@ -88,14 +91,25 @@ public static class ScoreManager
             score = 1500;
             return true;
         }
-        if (length == 5 && Enumerable.Range(1, 5).All(i => counts[i] == 1))
+        if (Enumerable.Range(1, 5).All(i => counts[i] >= 1))
         {
             score = 500;
+            if (length > 5)
+            {
+                if (counts[1] > 1) score = 600;
+                else if (counts[5] > 1) score = 550;
+                else return false;
+            }
             return true;
         }
         if (length == 5 && Enumerable.Range(2, 5).All(i => counts[i] == 1))
         {
             score = 750;
+            if (length > 5)
+            {
+                if (counts[5] > 1) score = 800;
+                else return false;
+            }
             return true;
         }
         return false;

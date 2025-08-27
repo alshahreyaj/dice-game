@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
@@ -40,17 +41,27 @@ public class PlayerController : MonoBehaviour
             Debug.LogError("DiceManager reference not set!");
             return;
         }
-        diceManager.RollDice();
+        StartCoroutine(DelayRoll());
+    }
+
+    IEnumerator DelayRoll()
+    {
+        yield return StartCoroutine(diceManager.RollDice());
         if (diceManager.IsBurst())
         {
+            turnScore = 0;
+            UIManager.Instance.ShowMessage("Burst");
             GameManager.Instance.NextPlayer();
+            UpdateUI();
         }
     }
 
     public void ScoreAndPass()
     {
-        turnScore += diceManager.ScoreDice();
-        diceManager.ResetDice();
+        int score = diceManager.ScoreDice();
+        if (score == 0) return;
+        turnScore += score;
+        StartCoroutine(diceManager.DelayedReset());
         BankPoints();
         UpdateUI();
         GameManager.Instance.NextPlayer();
@@ -59,13 +70,11 @@ public class PlayerController : MonoBehaviour
     // Select dice to keep by their indices (0-5)
     public void Score()
     {
-        turnScore += diceManager.ScoreDice();
+        int score = diceManager.ScoreDice();
+        if (score == 0) return;
+        turnScore += score;
         diceManager.ReRollIfAllSelected();
-        if (diceManager.IsBurst())
-        {
-            turnScore = 0;
-            GameManager.Instance.NextPlayer();
-        }
+        Roll();
         UpdateUI();
     }
 

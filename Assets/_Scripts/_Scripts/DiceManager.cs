@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Collections;
 
 public class DiceManager : MonoBehaviour
 {
@@ -13,13 +14,9 @@ public class DiceManager : MonoBehaviour
     private int scoredDiceCount = 0;
 
     // Rolls all 6 dice and stores their values (1-6)
-    public void RollDice()
+    public IEnumerator RollDice()
     {
-        DelayRoll();
-    }
-
-    private void DelayRoll()
-    {
+        yield return new WaitForSeconds(1f);
         for (int i = 0; i < 6; i++)
         {
             if (!diceList[i].isScored)
@@ -31,6 +28,7 @@ public class DiceManager : MonoBehaviour
             }
         }
     }
+
 
     public int ScoreDice()
     {
@@ -45,7 +43,6 @@ public class DiceManager : MonoBehaviour
             dice.SetDicePosition(scoredDicePositions[scoredDiceCount++].position);
         }
         selectedDices.Clear();
-        RollDice();
         return selectedDicesScore;
     }
 
@@ -54,7 +51,6 @@ public class DiceManager : MonoBehaviour
         if (scoredDiceCount == 6) 
         {
             ResetDice();
-            RollDice();
         }
     }
 
@@ -92,6 +88,12 @@ public class DiceManager : MonoBehaviour
         return score;
     }
 
+    public IEnumerator DelayedReset()
+    {
+        yield return new WaitForSeconds(0.5f);
+        ResetDice();
+    }
+
     public void ResetDice()
     {
         scoredDiceCount = 0;
@@ -114,7 +116,7 @@ public class DiceManager : MonoBehaviour
         {
             return false;
         }
-        ResetDice();
+        StartCoroutine(DelayedReset());
         return true;
     }
 } 
