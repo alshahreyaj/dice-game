@@ -16,6 +16,13 @@ public class DiceManager : MonoBehaviour
     // Rolls all 6 dice and stores their values (1-6)
     public IEnumerator RollDice()
     {
+        for (int i = 0; i < 6; i++)
+        {
+            if (!diceList[i].isScored)
+            {
+                diceList[i].isRolled = false;
+            }
+        }
         yield return new WaitForSeconds(1f);
         for (int i = 0; i < 6; i++)
         {
@@ -24,7 +31,7 @@ public class DiceManager : MonoBehaviour
                 int value = rng.Next(1, 7); // 1 to 6 inclusive
                 diceList[i].UpdateDiceFace(value);
                 diceList[i].isRolled = true;
-                diceList[i].SetDicePosition(dicePositions[i].position);
+                diceList[i].SetDicePosition(dicePositions[i].position, true);
             }
         }
     }
@@ -40,9 +47,10 @@ public class DiceManager : MonoBehaviour
             dice.isSelected = false;
             dice.isRolled = false;
             dice.GetComponent<Renderer>().material.color = Color.white;
-            dice.SetDicePosition(scoredDicePositions[scoredDiceCount++].position);
+            dice.SetDicePosition(scoredDicePositions[scoredDiceCount++].position, true);
         }
         selectedDices.Clear();
+        GameManager.Instance.currentPlayer.SetSelectedScore(0);
         return selectedDicesScore;
     }
 
@@ -67,14 +75,16 @@ public class DiceManager : MonoBehaviour
     public void SelectDice(Dice dice)
     {
         selectedDices.Add(dice);
-        GetSelectedDiceValues();
+        int score = GetSelectedDiceValues();
+        GameManager.Instance.currentPlayer.SetSelectedScore(score);
     }
 
 
     public void UnselectDice(Dice dice)
     {
         selectedDices.Remove(dice);
-        GetSelectedDiceValues();
+        int score = GetSelectedDiceValues();
+        GameManager.Instance.currentPlayer.SetSelectedScore(score);
     }
 
     private int GetSelectedDiceValues()
@@ -97,12 +107,14 @@ public class DiceManager : MonoBehaviour
     public void ResetDice()
     {
         scoredDiceCount = 0;
+        selectedDices.Clear();
         int counter = 0;
         foreach (Dice dice in diceList)
         {
             dice.ResetDice();
-            dice.SetDicePosition(scoredDicePositions[counter++].position);
+            dice.SetDicePosition(scoredDicePositions[counter++].position, true);
         }
+        GameManager.Instance.currentPlayer.SetSelectedScore(0);
     }
 
     public bool IsBurst()
